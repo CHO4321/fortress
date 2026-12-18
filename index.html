@@ -443,6 +443,14 @@
       flex-direction: column;
       gap: 4px;
     }
+    .tank-portrait {
+      width: 96px;
+      height: 72px;
+      margin: 2px auto 0;
+      display: block;
+      background: radial-gradient(circle at 50% 62%, rgba(56, 189, 248, 0.14), rgba(9, 12, 20, 0.55) 75%);
+      border-radius: 8px;
+    }
     .tank-card:hover { border-color: #5b75ac; }
     .tank-card.active-p1 {
       border-color: var(--p1-color);
@@ -976,8 +984,8 @@
               <button class="seg-btn active" data-p2tank="random">🎲 랜덤</button>
               <button class="seg-btn" data-p2tank="cannon">캐논</button>
               <button class="seg-btn" data-p2tank="missile">미사일</button>
-              <button class="seg-btn" data-p2tank="plasma">플라즈마</button>
-              <button class="seg-btn" data-p2tank="mortar">모타르</button>
+              <button class="seg-btn" data-p2tank="plasma">세크윈드</button>
+              <button class="seg-btn" data-p2tank="mortar">캐롯</button>
             </div>
           </div>
 
@@ -1113,7 +1121,7 @@
 (() => {
   'use strict';
 
-  const APP_VERSION = '2026.12.18.1';
+  const APP_VERSION = '2026.12.18.2';
   const STORAGE_STATS_KEY = 'fortress_blitz_stats_v1';
 
   // 논리 해상도 & 물리 상수 (AI 시뮬레이션과 100% 동일)
@@ -1126,82 +1134,82 @@
   const SPEED_SPAN = 14.0;
   const TURN_SECONDS = 25;
 
-  // 탱크 4종 정의
+  // 포트리스 2 블루 오리지널 감성 탱크 4종 정의
   const TANKS = {
     cannon: {
       id: 'cannon',
       name: '캐논',
       eng: 'Cannon',
-      tag: '고화력',
-      color: '#38bdf8',
-      accent: '#0284c7',
+      tag: '대포탱',
+      color: '#ef4444',
+      accent: '#374151',
       speedMult: 1.0,
       windFactor: 1.0,
-      basicName: '중포탄',
+      basicName: '흑색 중포탄',
       basicDmg: 34,
       basicRadius: 42,
       basicColor: '#fbbf24',
-      specName: '블랙캐논',
+      specName: '빨간 고폭탄',
       specDmg: 52,
       specRadius: 58,
-      specColor: '#f97316',
-      desc: '기본: 중포탄(34) · 특수: 블랙캐논(52/초대형 파괴)'
+      specColor: '#ef4444',
+      desc: '기본: 중포탄(34) · 특수: 빨간 고폭탄(52/초대형 파괴)'
     },
     missile: {
       id: 'missile',
       name: '미사일',
       eng: 'Missile',
-      tag: '다탄두',
-      color: '#34d399',
-      accent: '#059669',
+      tag: '미탱',
+      color: '#4ade80',
+      accent: '#3f6212',
       speedMult: 1.04,
       windFactor: 1.0,
-      basicName: '유도탄',
+      basicName: '연쇄 미사일',
       basicDmg: 28,
       basicRadius: 34,
-      basicColor: '#34d399',
+      basicColor: '#f87171',
       specName: '멀티 3연발',
       specDmg: 18,
       specRadius: 28,
-      specColor: '#a7f3d0',
-      desc: '기본: 미사일(28) · 특수: 정점 3분열 확산(18×3)'
+      specColor: '#4ade80',
+      desc: '기본: 미사일(28) · 특수: 정점 3분열 유도탄(18×3)'
     },
     plasma: {
       id: 'plasma',
-      name: '플라즈마',
-      eng: 'Plasma',
-      tag: '방풍정밀',
-      color: '#a78bfa',
-      accent: '#7c3aed',
+      name: '세크윈드',
+      eng: 'Secwind',
+      tag: '문어탱',
+      color: '#c4b5fd',
+      accent: '#6366f1',
       speedMult: 1.24,
       windFactor: 0.5,
-      basicName: '플라즈마',
+      basicName: '소닉 링탄',
       basicDmg: 27,
       basicRadius: 30,
-      basicColor: '#c084fc',
-      specName: 'EMP 쇼크',
+      basicColor: '#38bdf8',
+      specName: 'EMP 쇼크탄',
       specDmg: 35,
       specRadius: 40,
       specColor: '#22d3ee',
-      desc: '바람 영향 50%↓·고속 · 특수: EMP(다음 턴 이동 50%↓)'
+      desc: '바람 영향 50%↓·HP 50%↓분노 · 특수: EMP(이동 50%↓)'
     },
     mortar: {
       id: 'mortar',
-      name: '모타르',
-      eng: 'Mortar',
-      tag: '도탄·화염',
-      color: '#fb923c',
-      accent: '#ea580c',
+      name: '캐롯',
+      eng: 'Carrot',
+      tag: '인민탱',
+      color: '#fbbf24',
+      accent: '#d97706',
       speedMult: 0.98,
       windFactor: 1.0,
-      basicName: '바운스탄',
+      basicName: '바운스 포탄',
       basicDmg: 30,
       basicRadius: 36,
       basicColor: '#fde047',
-      specName: '네이팜탄',
+      specName: '화염 네이팜',
       specDmg: 38,
       specRadius: 44,
-      specColor: '#ef4444',
+      specColor: '#f97316',
       desc: '기본: 1회 도탄(30) · 특수: 네이팜(깊은 수직 굴착)'
     }
   };
@@ -1357,6 +1365,7 @@
     particles: [],
     floatTexts: [],
     skyStars: [],
+    clouds: [],
     windMotes: [],
     shakeTime: 0,
     shakeMag: 0,
@@ -1558,6 +1567,15 @@
         a: Math.random() * 0.6 + 0.25
       });
     }
+    state.clouds = [];
+    for (let i = 0; i < 5; i++) {
+      state.clouds.push({
+        x: (i * 210 + Math.random() * 60) % W,
+        y: 44 + Math.random() * 95,
+        scale: 0.72 + Math.random() * 0.45,
+        speed: 0.55 + Math.random() * 0.45
+      });
+    }
     state.windMotes = [];
     for (let i = 0; i < 28; i++) {
       state.windMotes.push({
@@ -1595,7 +1613,22 @@
       armedItem: null,         // null | 'double' | 'teleport'
       items: { double: 1, teleport: 1, repair: 1 },
       lastPower: null,
+      wheelPhase: 0,
+      recoil: 0,
+      hurtTimer: 0,
+      happyTimer: 0,
+      animTick: Math.floor(Math.random() * 120),
       alive: true
+    };
+  }
+
+  function getMuzzlePos(tank, angleDeg) {
+    const rad = (angleDeg * Math.PI) / 180;
+    const barrelLen = 30;
+    return {
+      rad,
+      x: tank.x + Math.cos(rad) * tank.facing * barrelLen,
+      y: (tank.y - 21) - Math.sin(rad) * barrelLen
     };
   }
 
@@ -1688,11 +1721,11 @@
 
   // AI 탄도 계산 솔버 (실제 발사 물리와 완전 동일)
   function simulateShot(shooter, target, angleDeg, power) {
-    const rad = (angleDeg * Math.PI) / 180;
+    const muzzle = getMuzzlePos(shooter, angleDeg);
+    const rad = muzzle.rad;
     const speed = SPEED_MIN + (power / 100) * SPEED_SPAN * shooter.spec.speedMult;
-    const barrelLen = 24;
-    let x = shooter.x + Math.cos(rad) * shooter.facing * barrelLen;
-    let y = (shooter.y - 14) - Math.sin(rad) * barrelLen;
+    let x = muzzle.x;
+    let y = muzzle.y;
     let vx = Math.cos(rad) * shooter.facing * speed;
     let vy = -Math.sin(rad) * speed;
 
@@ -1704,7 +1737,7 @@
       x += vx;
       y += vy;
 
-      const d = Math.hypot(x - target.x, y - (target.y - 12));
+      const d = Math.hypot(x - target.x, y - (target.y - 18));
       if (d < minDist) minDist = d;
 
       if (x < 0 || x >= W || y > H + 40) break;
@@ -1713,7 +1746,7 @@
       }
       if (y >= 0 && isSolid(x, y)) {
         hitGround = true;
-        return { dist: Math.hypot(x - target.x, y - (target.y - 12)), hitX: x, hitY: y };
+        return { dist: Math.hypot(x - target.x, y - (target.y - 18)), hitX: x, hitY: y };
       }
     }
     return { dist: hitGround ? minDist : minDist + 120, hitX: x, hitY: y };
@@ -1774,11 +1807,12 @@
 
   // 포탄 발사
   function fireWeapon(shooter, angleDeg, power, isSecondDouble = false) {
-    const rad = (angleDeg * Math.PI) / 180;
+    const muzzle = getMuzzlePos(shooter, angleDeg);
+    const rad = muzzle.rad;
     const speed = SPEED_MIN + (power / 100) * SPEED_SPAN * shooter.spec.speedMult;
-    const barrelLen = 25;
-    const sx = shooter.x + Math.cos(rad) * shooter.facing * barrelLen;
-    const sy = (shooter.y - 14) - Math.sin(rad) * barrelLen;
+    const sx = muzzle.x;
+    const sy = muzzle.y;
+    shooter.recoil = 7;
 
     const isTeleport = !isSecondDouble && shooter.armedItem === 'teleport';
     const isSpecial = !isTeleport && shooter.selectedWeapon === 'special' && shooter.specialAmmo > 0;
@@ -1951,17 +1985,19 @@
     // 탱크 피해 계산
     state.players.forEach((tank) => {
       if (!tank.alive) return;
-      const dist = Math.hypot(tank.x - ex, (tank.y - 12) - ey);
-      const hitLimit = proj.blastRadius + 18;
+      const dist = Math.hypot(tank.x - ex, (tank.y - 18) - ey);
+      const hitLimit = proj.blastRadius + 20;
       if (dist <= hitLimit) {
-        const direct = dist <= 20;
+        const direct = dist <= 22;
         let factor = direct ? 1.1 : Math.max(0.24, 1 - dist / (hitLimit + 8));
         const dmg = Math.max(4, Math.round(proj.dmg * factor));
         tank.hp = Math.max(0, tank.hp - dmg);
+        tank.hurtTimer = 65;
         if (tank.hp === 0) tank.alive = false;
 
         // 명중 통계 (아군 오폭 제외)
         if (tank.index !== proj.ownerIdx) {
+          if (shooter && shooter.alive) shooter.happyTimer = 65;
           if (proj.ownerIdx === 0) {
             state.matchStats.hitsP1++;
             if (dmg > state.matchStats.maxDmgP1) state.matchStats.maxDmgP1 = dmg;
@@ -2044,6 +2080,19 @@
     tank.y = ny;
     tank.hullTilt = computeHullTilt(tank.x, tank.y);
     tank.fuel = Math.max(0, tank.fuel - 0.85);
+    tank.wheelPhase += dir * 0.38;
+    if (Math.random() < 0.25) {
+      state.particles.push({
+        x: tank.x - dir * 14,
+        y: tank.y - 2,
+        vx: -dir * (0.4 + Math.random() * 0.6),
+        vy: -0.3 - Math.random() * 0.6,
+        life: 14,
+        maxLife: 14,
+        size: 2.2 + Math.random() * 1.8,
+        color: 'rgba(203, 213, 225, 0.55)'
+      });
+    }
   }
 
   // 승패 판정
@@ -2130,11 +2179,25 @@
   function stepPhysics() {
     if (state.phase === 'lobby' || state.phase === 'gameover') return;
 
-    // 바람 배경 입자
+    // 바람 배경 입자 & 구름
+    state.clouds.forEach((c) => {
+      c.x += (state.wind * 0.08 + 0.04) * c.speed;
+      if (c.x > W + 90) c.x = -90;
+      if (c.x < -90) c.x = W + 90;
+    });
     state.windMotes.forEach((m) => {
       m.x += state.wind * 0.25 * m.speed;
       if (m.x > W + 20) m.x = -20;
       if (m.x < -20) m.x = W + 20;
+    });
+
+    // 탱크 반응형 애니메이션 타이머 업데이트
+    state.players.forEach((t) => {
+      t.animTick++;
+      if (t.recoil > 0.05) t.recoil *= 0.8;
+      else t.recoil = 0;
+      if (t.hurtTimer > 0) t.hurtTimer--;
+      if (t.happyTimer > 0) t.happyTimer--;
     });
 
     // 화면 흔들림 감쇠
@@ -2258,12 +2321,12 @@
         continue;
       }
 
-      // 탱크 직접 피격 (발사 5틱 이후부터 자기 자신 포함 충돌 체크)
+      // 탱크 직접 피격 (발사 7틱 이후부터 자기 자신 포함 충돌 체크)
       let hitTank = false;
-      if (pr.age > 5) {
+      if (pr.age > 7) {
         for (const t of state.players) {
           if (!t.alive) continue;
-          if (Math.hypot(pr.x - t.x, pr.y - (t.y - 12)) <= 16) {
+          if (Math.hypot(pr.x - t.x, pr.y - (t.y - 18)) <= 20) {
             hitTank = true;
             break;
           }
@@ -2311,6 +2374,557 @@
     }
   }
 
+  // 만화풍 구름 그리기
+  function drawCartoonCloud(g, c) {
+    g.save();
+    g.translate(c.x, c.y);
+    g.scale(c.scale, c.scale);
+    g.fillStyle = 'rgba(241, 245, 249, 0.16)';
+    g.beginPath();
+    g.arc(0, 0, 22, 0, Math.PI * 2);
+    g.arc(-22, 6, 16, 0, Math.PI * 2);
+    g.arc(23, 5, 17, 0, Math.PI * 2);
+    g.arc(-10, -10, 15, 0, Math.PI * 2);
+    g.arc(12, -8, 16, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+
+  // 귀여운 표정(눈·볼터치·눈썹) 공용 렌더러 (로컬 +X 정면 기준)
+  function drawCuteFace(g, opts) {
+    const {
+      eyeX1, eyeX2, eyeY, aimRad,
+      hurtTimer, happyTimer, isCharging, angryMode, tick,
+      irisColor = '#0f172a', cheekColor = 'rgba(251, 113, 133, 0.72)'
+    } = opts;
+
+    // 양 볼 터치
+    g.fillStyle = cheekColor;
+    g.beginPath();
+    g.ellipse(eyeX1 - 3.5, eyeY + 5.2, 3.3, 1.9, 0, 0, Math.PI * 2);
+    g.ellipse(eyeX2 + 3.5, eyeY + 5.2, 3.3, 1.9, 0, 0, Math.PI * 2);
+    g.fill();
+
+    if (hurtTimer > 0) {
+      // > < 아픈 표정
+      g.strokeStyle = '#111827';
+      g.lineWidth = 2.2;
+      g.lineCap = 'round';
+      g.lineJoin = 'round';
+      g.beginPath();
+      g.moveTo(eyeX1 - 3, eyeY - 3);
+      g.lineTo(eyeX1 + 2, eyeY);
+      g.lineTo(eyeX1 - 3, eyeY + 3);
+      g.moveTo(eyeX2 + 3, eyeY - 3);
+      g.lineTo(eyeX2 - 2, eyeY);
+      g.lineTo(eyeX2 + 3, eyeY + 3);
+      g.stroke();
+      // 식은땀 방울
+      g.fillStyle = '#38bdf8';
+      g.beginPath();
+      g.arc(eyeX1 - 6, eyeY - 5, 2.2, 0, Math.PI * 2);
+      g.fill();
+      return;
+    }
+
+    if (happyTimer > 0) {
+      // ^ ^ 기쁜 표정
+      g.strokeStyle = '#111827';
+      g.lineWidth = 2.2;
+      g.lineCap = 'round';
+      [eyeX1, eyeX2].forEach((ex) => {
+        g.beginPath();
+        g.arc(ex, eyeY + 1.5, 4.2, Math.PI * 1.15, Math.PI * 1.85);
+        g.stroke();
+      });
+      return;
+    }
+
+    // 주기적 눈 깜빡임
+    if ((tick % 190) > 183) {
+      g.strokeStyle = '#111827';
+      g.lineWidth = 2.1;
+      g.lineCap = 'round';
+      [eyeX1, eyeX2].forEach((ex) => {
+        g.beginPath();
+        g.moveTo(ex - 4, eyeY);
+        g.quadraticCurveTo(ex, eyeY + 2.2, ex + 4, eyeY);
+        g.stroke();
+      });
+      return;
+    }
+
+    const lookX = Math.cos(aimRad) * 1.5;
+    const lookY = -Math.sin(aimRad) * 1.5;
+
+    [eyeX1, eyeX2].forEach((ex) => {
+      // 큰 흰자위
+      g.fillStyle = angryMode ? '#fee2e2' : '#ffffff';
+      g.strokeStyle = '#111827';
+      g.lineWidth = 1.8;
+      g.beginPath();
+      g.ellipse(ex, eyeY, 4.6, 5.4, 0, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+
+      // 동공
+      g.fillStyle = angryMode ? '#dc2626' : irisColor;
+      g.beginPath();
+      g.arc(ex + lookX, eyeY + lookY, 2.7, 0, Math.PI * 2);
+      g.fill();
+
+      // 초롱초롱 하이라이트
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(ex + lookX - 1.1, eyeY + lookY - 1.3, 1.25, 0, Math.PI * 2);
+      g.fill();
+      g.beginPath();
+      g.arc(ex + lookX + 1.0, eyeY + lookY + 1.1, 0.65, 0, Math.PI * 2);
+      g.fill();
+    });
+
+    // 충전 중 / 분노 시 카리스마 눈썹
+    if (isCharging || angryMode) {
+      g.strokeStyle = '#111827';
+      g.lineWidth = 2.3;
+      g.lineCap = 'round';
+      g.beginPath();
+      g.moveTo(eyeX1 - 4.5, eyeY - 6.5);
+      g.lineTo(eyeX1 + 3.5, eyeY - 4.2);
+      g.moveTo(eyeX2 + 4.5, eyeY - 6.5);
+      g.lineTo(eyeX2 - 3.5, eyeY - 4.2);
+      g.stroke();
+    }
+  }
+
+  // 포트리스 2 스타일 2등신(Chibi) 캐릭터 탱크 렌더러
+  function drawChibiTank(g, opts) {
+    const {
+      tankId,
+      facing = 1,
+      aimAngle = 45,
+      hullTilt = 0,
+      hp = 100,
+      wheelPhase = 0,
+      recoil = 0,
+      hurtTimer = 0,
+      happyTimer = 0,
+      tick = 0,
+      isCharging = false,
+      scale = 1
+    } = opts;
+
+    const aimRad = (aimAngle * Math.PI) / 180;
+    const breath = Math.sin(tick * 0.08);
+    const sy = 1 + breath * 0.028 + (isCharging ? Math.sin(tick * 0.9) * 0.02 : 0);
+    const sx = 1 - breath * 0.018;
+
+    g.save();
+    g.scale(scale, scale);
+
+    // 바닥 그림자
+    g.fillStyle = 'rgba(0, 0, 0, 0.36)';
+    g.beginPath();
+    g.ellipse(0, 1, 24, 5.5, 0, 0, Math.PI * 2);
+    g.fill();
+
+    g.rotate(hullTilt);
+    g.scale(facing * sx, sy);
+    g.lineJoin = 'round';
+    g.lineCap = 'round';
+
+    const ink = '#111827';
+
+    // 헬퍼: 회전 휠 그리기
+    const drawWheel = (wx, wy, r, rimColor, hubColor) => {
+      g.fillStyle = rimColor;
+      g.strokeStyle = ink;
+      g.lineWidth = 2.1;
+      g.beginPath();
+      g.arc(wx, wy, r, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+
+      g.fillStyle = hubColor;
+      g.beginPath();
+      g.arc(wx, wy, r * 0.45, 0, Math.PI * 2);
+      g.fill();
+
+      const bx = Math.cos(wheelPhase) * (r * 0.62);
+      const by = Math.sin(wheelPhase) * (r * 0.62);
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.arc(wx + bx, wy + by, 1.3, 0, Math.PI * 2);
+      g.fill();
+    };
+
+    if (tankId === 'cannon') {
+      // 1. 캐논 (대포탱): 묵직한 철제 캐터필러 + 둥근 대포 포탑 + 나팔형 거대 포신
+      // 궤도 하우징
+      const treadGrad = g.createLinearGradient(0, -14, 0, 0);
+      treadGrad.addColorStop(0, '#4b5563');
+      treadGrad.addColorStop(1, '#1f2937');
+      g.fillStyle = treadGrad;
+      g.strokeStyle = ink;
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.roundRect(-24, -13, 46, 13, 6.5);
+      g.fill();
+      g.stroke();
+
+      // 붉은 휀더 포인트
+      g.fillStyle = '#dc2626';
+      g.beginPath();
+      g.roundRect(-22, -15, 42, 5, 2.5);
+      g.fill();
+      g.stroke();
+
+      // 바퀴 3개
+      [-14, 0, 14].forEach((wx) => drawWheel(wx, -6.5, 5.2, '#cbd5e1', '#64748b'));
+
+      // 대포 포신 (차체 뒤쪽 피벗에서 발사각으로 회전)
+      g.save();
+      g.translate(3, -21);
+      g.rotate(-aimRad);
+      const rx = -recoil;
+      const bGrad = g.createLinearGradient(0, -8, 0, 8);
+      bGrad.addColorStop(0, '#9ca3af');
+      bGrad.addColorStop(0.45, '#4b5563');
+      bGrad.addColorStop(1, '#1f2937');
+      g.fillStyle = bGrad;
+      g.strokeStyle = ink;
+      g.lineWidth = 2.3;
+      g.beginPath();
+      g.moveTo(rx - 2, -6);
+      g.lineTo(rx + 23, -8.5);
+      g.lineTo(rx + 26, -10);
+      g.lineTo(rx + 29, -10);
+      g.lineTo(rx + 29, 10);
+      g.lineTo(rx + 26, 10);
+      g.lineTo(rx + 23, 8.5);
+      g.lineTo(rx - 2, 6);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      // 포구 붉은 링 & 어두운 구멍
+      g.fillStyle = '#ef4444';
+      g.fillRect(rx + 18, -7.2, 4, 14.4);
+      g.fillStyle = '#090d16';
+      g.beginPath();
+      g.ellipse(rx + 28.5, 0, 2.2, 6.2, 0, 0, Math.PI * 2);
+      g.fill();
+      g.restore();
+
+      // 통통한 포탑 몸체
+      const domeGrad = g.createRadialGradient(-5, -29, 3, 0, -21, 22);
+      domeGrad.addColorStop(0, '#6b7280');
+      domeGrad.addColorStop(0.55, '#374151');
+      domeGrad.addColorStop(1, '#1f2937');
+      g.fillStyle = domeGrad;
+      g.strokeStyle = ink;
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.roundRect(-19, -34, 37, 22, [16, 16, 7, 7]);
+      g.fill();
+      g.stroke();
+
+      // 광택 하이라이트 & 해치
+      g.fillStyle = 'rgba(255,255,255,0.28)';
+      g.beginPath();
+      g.ellipse(-8, -29, 7, 3.2, -0.35, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = '#ef4444';
+      g.beginPath();
+      g.roundRect(-8, -37, 14, 4.5, 2.5);
+      g.fill();
+      g.stroke();
+
+      // 귀여운 얼굴
+      drawCuteFace(g, {
+        eyeX1: 2, eyeX2: 12.5, eyeY: -20, aimRad,
+        hurtTimer, happyTimer, isCharging, angryMode: false, tick,
+        irisColor: '#111827'
+      });
+
+    } else if (tankId === 'missile') {
+      // 2. 미사일 (미탱): 국방색 장갑차 + 앞유리 큰 눈 + 등 위 거대 빨간 탄두 스커드 미사일
+      const bodyGrad = g.createLinearGradient(0, -32, 0, -8);
+      bodyGrad.addColorStop(0, '#84cc16');
+      bodyGrad.addColorStop(0.5, '#4d7c0f');
+      bodyGrad.addColorStop(1, '#365314');
+
+      // 등 위 미사일 발사대 & 로켓 (발사각 연동)
+      g.save();
+      g.translate(-5, -26);
+      g.rotate(-aimRad);
+      const rx = -recoil * 0.8;
+      // 발사 레일
+      g.fillStyle = '#3f6212';
+      g.strokeStyle = ink;
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.roundRect(rx - 8, -3, 30, 6, 2.5);
+      g.fill();
+      g.stroke();
+      // 굵은 미사일 몸통 (장전 중)
+      g.fillStyle = '#f8fafc';
+      g.beginPath();
+      g.roundRect(rx - 3, -10, 22, 8.5, 2.5);
+      g.fill();
+      g.stroke();
+      // 빨간 탄두 & 꼬리 날개
+      g.fillStyle = '#ef4444';
+      g.beginPath();
+      g.moveTo(rx + 18, -10);
+      g.lineTo(rx + 29, -5.8);
+      g.lineTo(rx + 18, -1.5);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.beginPath();
+      g.moveTo(rx - 3, -10);
+      g.lineTo(rx - 8, -13);
+      g.lineTo(rx + 1, -10);
+      g.closePath();
+      g.fill();
+      g.stroke();
+      g.restore();
+
+      // 통통한 장갑차 차체
+      g.fillStyle = bodyGrad;
+      g.strokeStyle = ink;
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.moveTo(-22, -10);
+      g.lineTo(-22, -26);
+      g.quadraticCurveTo(-22, -31, -16, -31);
+      g.lineTo(9, -31);
+      g.quadraticCurveTo(18, -31, 21, -21);
+      g.lineTo(23, -11);
+      g.quadraticCurveTo(23, -8, 19, -8);
+      g.lineTo(-19, -8);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      // 노란 별 마크
+      g.fillStyle = '#fde047';
+      g.beginPath();
+      g.arc(-12, -18, 3.6, 0, Math.PI * 2);
+      g.fill();
+
+      // 앞범퍼 & 3개 군용 바퀴
+      g.fillStyle = '#1e293b';
+      g.beginPath();
+      g.roundRect(-23, -11, 46, 7, 3.5);
+      g.fill();
+      g.stroke();
+      [-15, 0, 15].forEach((wx) => drawWheel(wx, -5.5, 5.5, '#a3e635', '#365314'));
+
+      // 귀여운 캐빈 눈
+      drawCuteFace(g, {
+        eyeX1: 2, eyeX2: 13, eyeY: -21, aimRad,
+        hurtTimer, happyTimer, isCharging, angryMode: false, tick,
+        irisColor: '#14532d',
+        cheekColor: 'rgba(250, 204, 21, 0.8)'
+      });
+
+    } else if (tankId === 'plasma') {
+      // 3. 세크윈드 (문어탱): 둥근 메탈릭 문어 돔 + 꿈틀거리는 촉수 바퀴 다리 3개 + HP50% 분노 눈
+      const isAngry = hp <= 50;
+      const wig = Math.sin(wheelPhase * 1.4 + tick * 0.14);
+
+      // 3개의 문어 촉수 다리 + 롤러 바퀴
+      [
+        { bx: -14, tx: -19, ty: -4, w: wig },
+        { bx: 0,   tx: 0,   ty: -4, w: -wig },
+        { bx: 14,  tx: 19,  ty: -4, w: wig }
+      ].forEach((leg) => {
+        g.strokeStyle = ink;
+        g.lineWidth = 7;
+        g.beginPath();
+        g.moveTo(leg.bx, -14);
+        g.quadraticCurveTo(leg.bx + leg.w * 3, -8, leg.tx, leg.ty);
+        g.stroke();
+
+        g.strokeStyle = isAngry ? '#fda4af' : '#a5b4fc';
+        g.lineWidth = 3.6;
+        g.beginPath();
+        g.moveTo(leg.bx, -14);
+        g.quadraticCurveTo(leg.bx + leg.w * 3, -8, leg.tx, leg.ty);
+        g.stroke();
+
+        drawWheel(leg.tx, leg.ty + 0.5, 4.2, '#38bdf8', '#e0f2fe');
+      });
+
+      // 소닉 이미터 포신
+      g.save();
+      g.translate(6, -21);
+      g.rotate(-aimRad);
+      const rx = -recoil * 0.7;
+      g.fillStyle = '#6366f1';
+      g.strokeStyle = ink;
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.roundRect(rx, -4.5, 23, 9, 4.5);
+      g.fill();
+      g.stroke();
+      // 포구 에너지 링
+      g.strokeStyle = isAngry ? '#fb7185' : '#22d3ee';
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.ellipse(rx + 18, 0, 2.2, 6.2, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.beginPath();
+      g.ellipse(rx + 24, 0, 2.0, 5.2, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.restore();
+
+      // 거대 2등신 문어 돔 머리
+      const octoGrad = g.createRadialGradient(-6, -32, 3, 0, -24, 21);
+      if (isAngry) {
+        octoGrad.addColorStop(0, '#fecdd3');
+        octoGrad.addColorStop(0.55, '#fb7185');
+        octoGrad.addColorStop(1, '#be123c');
+      } else {
+        octoGrad.addColorStop(0, '#eef2ff');
+        octoGrad.addColorStop(0.55, '#a5b4fc');
+        octoGrad.addColorStop(1, '#4f46e5');
+      }
+      g.fillStyle = octoGrad;
+      g.strokeStyle = ink;
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.arc(0, -24, 18.5, Math.PI * 0.92, Math.PI * 0.08, false);
+      g.quadraticCurveTo(0, -10, -18, -16);
+      g.closePath();
+      g.fill();
+      g.stroke();
+
+      // 머리 위 젤리 광택 & 센서 보석
+      g.fillStyle = 'rgba(255,255,255,0.45)';
+      g.beginPath();
+      g.ellipse(-7, -33, 6.5, 3.2, -0.4, 0, Math.PI * 2);
+      g.fill();
+
+      g.fillStyle = isAngry ? '#fef08a' : '#22d3ee';
+      g.strokeStyle = ink;
+      g.lineWidth = 1.6;
+      g.beginPath();
+      g.arc(4, -36, 3.4, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+
+      // 귀여운 문어 눈
+      drawCuteFace(g, {
+        eyeX1: -1, eyeX2: 10.5, eyeY: -22, aimRad,
+        hurtTimer, happyTimer, isCharging, angryMode: isAngry, tick,
+        irisColor: '#312e81',
+        cheekColor: isAngry ? 'rgba(239, 68, 68, 0.8)' : 'rgba(244, 114, 182, 0.65)'
+      });
+
+    } else {
+      // 4. 캐롯 (인민탱): 친근한 황토/오렌지 둥근 차체 + 새싹 안테나 + 통통한 포신 + 방긋 표정
+      const treadGrad = g.createLinearGradient(0, -14, 0, 0);
+      treadGrad.addColorStop(0, '#92400e');
+      treadGrad.addColorStop(1, '#451a03');
+      g.fillStyle = treadGrad;
+      g.strokeStyle = ink;
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.roundRect(-23, -13, 46, 13, 6.5);
+      g.fill();
+      g.stroke();
+
+      // 크림색 바퀴 3개
+      [-14, 0, 14].forEach((wx) => drawWheel(wx, -6.5, 5.2, '#fde68a', '#b45309'));
+
+      // 통통한 곡사 포신
+      g.save();
+      g.translate(4, -22);
+      g.rotate(-aimRad);
+      const rx = -recoil;
+      const mGrad = g.createLinearGradient(0, -6, 0, 6);
+      mGrad.addColorStop(0, '#fde047');
+      mGrad.addColorStop(1, '#d97706');
+      g.fillStyle = mGrad;
+      g.strokeStyle = ink;
+      g.lineWidth = 2.3;
+      g.beginPath();
+      g.roundRect(rx - 2, -5.5, 25, 11, 3.5);
+      g.fill();
+      g.stroke();
+      g.fillStyle = '#f97316';
+      g.beginPath();
+      g.roundRect(rx + 18, -6.5, 6, 13, 2);
+      g.fill();
+      g.stroke();
+      g.restore();
+
+      // 둥글둥글 캐롯 몸체
+      const cGrad = g.createRadialGradient(-5, -29, 3, 0, -21, 22);
+      cGrad.addColorStop(0, '#fef08a');
+      cGrad.addColorStop(0.5, '#f59e0b');
+      cGrad.addColorStop(1, '#b45309');
+      g.fillStyle = cGrad;
+      g.strokeStyle = ink;
+      g.lineWidth = 2.4;
+      g.beginPath();
+      g.roundRect(-19, -34, 38, 22, [17, 17, 8, 8]);
+      g.fill();
+      g.stroke();
+
+      // 귀여운 당근 새싹 안테나
+      g.strokeStyle = '#15803d';
+      g.lineWidth = 2.2;
+      g.beginPath();
+      g.moveTo(-4, -34);
+      g.quadraticCurveTo(-5, -41, -1, -43);
+      g.stroke();
+      g.fillStyle = '#4ade80';
+      g.strokeStyle = ink;
+      g.lineWidth = 1.5;
+      g.beginPath();
+      g.ellipse(-6, -42, 4.2, 2.2, -0.5, 0, Math.PI * 2);
+      g.ellipse(2, -43, 4.2, 2.2, 0.4, 0, Math.PI * 2);
+      g.fill();
+      g.stroke();
+
+      // 웃는 입 + 반짝이는 눈
+      drawCuteFace(g, {
+        eyeX1: 2, eyeX2: 12.5, eyeY: -22, aimRad,
+        hurtTimer, happyTimer, isCharging, angryMode: false, tick,
+        irisColor: '#451a03'
+      });
+      if (hurtTimer <= 0) {
+        g.strokeStyle = '#451a03';
+        g.lineWidth = 1.7;
+        g.beginPath();
+        g.arc(7.2, -16.5, 3.2, 0.15, Math.PI - 0.15);
+        g.stroke();
+      }
+    }
+
+    // 체력 30 이하 시 머리 위 어지럼 별 회전
+    if (hp <= 30) {
+      for (let s = 0; s < 2; s++) {
+        const ang = tick * 0.12 + s * Math.PI;
+        const sx2 = Math.cos(ang) * 14;
+        const sy2 = -42 + Math.sin(ang) * 3.5;
+        g.fillStyle = '#fde047';
+        g.strokeStyle = ink;
+        g.lineWidth = 1.2;
+        g.beginPath();
+        g.arc(sx2, sy2, 3, 0, Math.PI * 2);
+        g.fill();
+        g.stroke();
+      }
+    }
+
+    g.restore();
+  }
+
   // 전장 렌더링
   function renderBattlefield() {
     const meta = MAP_META[state.mapId] || MAP_META.valley;
@@ -2329,13 +2943,15 @@
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    // 별빛 & 원경 산맥
+    // 별빛 & 원경 산맥 & 만화 구름
     state.skyStars.forEach((s) => {
       ctx.fillStyle = `rgba(255,255,255,${s.a})`;
       ctx.beginPath();
       ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
       ctx.fill();
     });
+
+    state.clouds.forEach((c) => drawCartoonCloud(ctx, c));
 
     ctx.fillStyle = 'rgba(0,0,0,0.22)';
     ctx.beginPath();
@@ -2375,95 +2991,82 @@
     state.players.forEach((t, idx) => {
       if (!t.alive) return;
       const isTurn = (idx === state.turnIndex) && (state.phase === 'aim' || state.phase === 'charging');
+      const isChargingTurn = (idx === state.turnIndex) && state.phase === 'charging';
 
       ctx.save();
       ctx.translate(t.x, t.y);
 
+      // 턴 하이라이트 링
+      if (isTurn) {
+        ctx.strokeStyle = idx === 0 ? 'rgba(56, 189, 248, 0.85)' : 'rgba(251, 113, 133, 0.85)';
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(0, 1, 26, 7, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
       // 조준 가이드 점선 (현재 턴 플레이어만)
       if (isTurn && !t.isAI) {
-        const rad = (t.aimAngle * Math.PI) / 180;
+        const muzzle = getMuzzlePos(t, t.aimAngle);
+        const mx = muzzle.x - t.x;
+        const my = muzzle.y - t.y;
         ctx.save();
         ctx.strokeStyle = t.armedItem === 'teleport'
-          ? 'rgba(34, 211, 238, 0.7)'
-          : 'rgba(251, 191, 36, 0.6)';
+          ? 'rgba(34, 211, 238, 0.78)'
+          : 'rgba(251, 191, 36, 0.72)';
         ctx.setLineDash([4, 4]);
-        ctx.lineWidth = 2;
+        ctx.lineWidth = 2.2;
         ctx.beginPath();
-        ctx.moveTo(0, -14);
-        ctx.lineTo(Math.cos(rad) * t.facing * 58, -14 - Math.sin(rad) * 58);
+        ctx.moveTo(mx, my);
+        ctx.lineTo(mx + Math.cos(muzzle.rad) * t.facing * 42, my - Math.sin(muzzle.rad) * 42);
         ctx.stroke();
         ctx.restore();
       }
 
-      // 탱크 차체 회전(지형 기울기 반영)
-      ctx.save();
-      ctx.rotate(t.hullTilt);
+      // 귀여운 포트리스 2 스타일 탱크 본체
+      drawChibiTank(ctx, {
+        tankId: t.tankId,
+        facing: t.facing,
+        aimAngle: t.aimAngle,
+        hullTilt: t.hullTilt,
+        hp: t.hp,
+        wheelPhase: t.wheelPhase,
+        recoil: t.recoil,
+        hurtTimer: t.hurtTimer,
+        happyTimer: t.happyTimer,
+        tick: t.animTick,
+        isCharging: isChargingTurn,
+        scale: 1
+      });
 
-      // 턴 하이라이트 링
-      if (isTurn) {
-        ctx.strokeStyle = idx === 0 ? '#38bdf8' : '#fb7185';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.ellipse(0, -2, 22, 6, 0, 0, Math.PI * 2);
-        ctx.stroke();
-      }
-
-      // 궤도(바퀴)
-      ctx.fillStyle = '#1e293b';
-      ctx.strokeStyle = '#475569';
+      // 머리 위 HP 바 & 깔끔한 팀 배지 (절대 좌우 반전되지 않도록 drawChibiTank 밖에서 그림)
+      ctx.fillStyle = 'rgba(9, 12, 20, 0.82)';
+      ctx.strokeStyle = '#0f172a';
       ctx.lineWidth = 1.5;
       ctx.beginPath();
-      ctx.roundRect(-16, -9, 32, 9, 4);
+      ctx.roundRect(-23, -52, 46, 6, 3);
       ctx.fill();
       ctx.stroke();
 
-      // 바퀴 디테일
-      ctx.fillStyle = '#94a3b8';
-      for (let wx = -10; wx <= 10; wx += 10) {
-        ctx.beginPath();
-        ctx.arc(wx, -4.5, 2.5, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // 차체 상단 & 포탑
-      ctx.fillStyle = t.spec.accent;
+      ctx.fillStyle = t.hp <= 30 ? '#f43f5e' : (idx === 0 ? '#38bdf8' : '#fb7185');
       ctx.beginPath();
-      ctx.roundRect(-13, -16, 26, 8, 3);
+      ctx.roundRect(-22, -51, Math.max(2, 44 * (t.hp / t.maxHp)), 4, 2);
       ctx.fill();
-
-      ctx.fillStyle = t.spec.color;
-      ctx.beginPath();
-      ctx.arc(0, -16, 9, Math.PI, 0);
-      ctx.fill();
-      ctx.restore();
-
-      // 포신 (월드 각도 기준)
-      const rad = (t.aimAngle * Math.PI) / 180;
-      const bx = Math.cos(rad) * t.facing * 24;
-      const by = -14 - Math.sin(rad) * 24;
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = t.tankId === 'cannon' ? 5.5 : 4;
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(0, -14);
-      ctx.lineTo(bx, by);
-      ctx.stroke();
-
-      // 머리 위 미니 HP바 & 이름표
-      ctx.fillStyle = 'rgba(0,0,0,0.65)';
-      ctx.fillRect(-20, -40, 40, 5);
-      ctx.fillStyle = idx === 0 ? '#38bdf8' : '#fb7185';
-      ctx.fillRect(-19, -39, 38 * (t.hp / t.maxHp), 3);
 
       ctx.font = 'bold 10px sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillStyle = '#fff';
-      ctx.fillText(t.label, 0, -44);
+      const badgeW = idx === 0 ? 56 : (t.isAI ? 28 : 56);
+      ctx.fillStyle = idx === 0 ? 'rgba(14, 165, 233, 0.88)' : 'rgba(225, 29, 72, 0.88)';
+      ctx.beginPath();
+      ctx.roundRect(-badgeW / 2, -68, badgeW, 13, 6);
+      ctx.fill();
+      ctx.fillStyle = '#ffffff';
+      ctx.fillText(t.label, 0, -58);
 
       ctx.restore();
     });
 
-    // 포탄 & 궤적
+    // 탱크별 개성 있는 포탄 & 궤적
     state.projectiles.forEach((pr) => {
       for (let i = 0; i < pr.trail.length; i++) {
         const pt = pr.trail[i];
@@ -2475,13 +3078,73 @@
         ctx.fill();
       }
       ctx.globalAlpha = 1;
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.arc(pr.x, pr.y, pr.radius, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.strokeStyle = pr.color;
-      ctx.lineWidth = 2.5;
-      ctx.stroke();
+
+      ctx.save();
+      ctx.translate(pr.x, pr.y);
+      if (pr.kind === 'teleport') {
+        ctx.fillStyle = '#e0f2fe';
+        ctx.strokeStyle = '#22d3ee';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 6.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      } else if (pr.tankId === 'missile') {
+        ctx.rotate(Math.atan2(pr.vy, pr.vx));
+        // 로켓 불꽃
+        ctx.fillStyle = '#fbbf24';
+        ctx.beginPath();
+        ctx.moveTo(-7, -2.5);
+        ctx.lineTo(-14 - Math.random() * 4, 0);
+        ctx.lineTo(-7, 2.5);
+        ctx.closePath();
+        ctx.fill();
+        // 미사일 몸통 & 탄두
+        ctx.fillStyle = '#f8fafc';
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.roundRect(-7, -3.5, 11, 7, 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = pr.color;
+        ctx.beginPath();
+        ctx.moveTo(4, -3.5);
+        ctx.lineTo(11, 0);
+        ctx.lineTo(4, 3.5);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+      } else if (pr.tankId === 'plasma') {
+        ctx.fillStyle = '#ffffff';
+        ctx.strokeStyle = pr.color;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(34, 211, 238, 0.7)';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.radius + 4, 0, Math.PI * 2);
+        ctx.stroke();
+      } else {
+        // 캐논 (흑색/빨간 대포알) & 캐롯 (도탄/화염탄)
+        ctx.fillStyle = pr.tankId === 'cannon'
+          ? (pr.kind === 'special' ? '#ef4444' : '#334155')
+          : pr.color;
+        ctx.strokeStyle = '#111827';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, pr.radius + 1, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.65)';
+        ctx.beginPath();
+        ctx.arc(-1.8, -1.8, 1.8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
     });
 
     // 파티클
@@ -2712,7 +3375,7 @@
     fireWeapon(p, p.aimAngle, pwr, false);
   }
 
-  // 로비 UI 구성
+  // 로비 UI 구성 (실시간 귀여운 탱크 일러스트 캔버스 포함)
   function buildTankCards() {
     const grid = document.getElementById('p1TankGrid');
     grid.innerHTML = '';
@@ -2721,11 +3384,25 @@
       btn.className = 'tank-card' + (config.p1Tank === t.id ? ' active-p1' : '');
       btn.innerHTML = `
         <div class="tank-card-head">
-          <span style="color:${t.color};">🛡️ ${t.name}</span>
+          <span style="color:${t.color};">${t.name}</span>
           <span class="tank-tag">${t.tag}</span>
         </div>
+        <canvas class="tank-portrait" width="96" height="72"></canvas>
         <div class="tank-desc">${t.desc}</div>
       `;
+      const pCanvas = btn.querySelector('.tank-portrait');
+      const pg = pCanvas.getContext('2d');
+      pg.save();
+      pg.translate(44, 60);
+      drawChibiTank(pg, {
+        tankId: t.id,
+        facing: 1,
+        aimAngle: 35,
+        hp: 100,
+        scale: 1.15
+      });
+      pg.restore();
+
       btn.addEventListener('click', () => {
         config.p1Tank = t.id;
         buildTankCards();

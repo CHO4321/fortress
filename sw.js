@@ -1,4 +1,4 @@
-const CACHE_NAME = 'fortress-blitz-v2026.12.18.1';
+const CACHE_NAME = 'fortress-blitz-v2026.12.18.2';
 const ASSETS = [
   './',
   './index.html',
